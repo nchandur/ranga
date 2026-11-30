@@ -16,6 +16,13 @@ func (acc *Accumulator) AddFeature(net *Network, featureIdx int) {
 	}
 }
 
+func (acc *Accumulator) SubFeature(net *Network, featureIdx int) {
+	s := &net.FeatureWeights[featureIdx].Values
+	for i := range acc.Values {
+		acc.Values[i] -= s[i]
+	}
+}
+
 // dst = src + add - sub (quiet moves)
 func (dst *Accumulator) AddSubFrom(src *Accumulator, net *Network, addIdx, subIdx int) {
 	a := &net.FeatureWeights[addIdx].Values
