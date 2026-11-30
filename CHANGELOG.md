@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [v1.24] - *TBD*
+## [v1.24] - 2026-11-30
 
 ### Added
 * refactor(evaluate): replace snapshot/restore with per-ply accumulator stack [[#122](https://github.com/nchandur/ranga/pull/122)]
