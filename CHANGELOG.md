@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.24] - 2026-11-30
+
+### Added
+* refactor(evaluate): replace snapshot/restore with per-ply accumulator stack [[#122](https://github.com/nchandur/ranga/pull/122)]
+* refactor(board): deduplicate move generation [[#123](https://github.com/nchandur/ranga/pull/123)]
+* feat(search): add internal iterative reduction [[#124](https://github.com/nchandur/ranga/pull/124)]
+
 ## [v1.23] - 2026-11-24
 
 ### Added
