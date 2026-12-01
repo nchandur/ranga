@@ -1,6 +1,7 @@
 package nnue
 
 import (
+	"math/bits"
 	"ranga/internal/board"
 )
 
@@ -19,10 +20,16 @@ type entry struct {
 	ok   [2]bool // acc[p] is up to date
 }
 
+type cacheEntry struct {
+	acc    Accumulator
+	pieces [12]uint64 // bitboards acc currently reflects
+}
+
 type NNUE struct {
 	*Network
 	stack [StackSize]entry
 	ply   int
+	cache [2][InputBuckets * 2]cacheEntry // [perspective][bucket*2 + mirrored]
 }
 
 func NewRandom() *NNUE {
@@ -31,8 +38,18 @@ func NewRandom() *NNUE {
 	return n
 }
 
+func (n *NNUE) ResetCache() {
+	for p := range n.cache {
+		for i := range n.cache[p] {
+			n.cache[p][i].acc = n.FeatureBias
+			n.cache[p][i].pieces = [12]uint64{}
+		}
+	}
+}
+
 // rebuilds root entry from scratch and resets stack
 func (n *NNUE) Reset(b *board.Board) {
+	n.ResetCache()
 	n.ply = 0
 	e := &n.stack[0]
 	e.kind = deltaNone
@@ -159,8 +176,10 @@ func (n *NNUE) PushNull() {
 	e.ok = [2]bool{}
 }
 
-// undoes last Update or PushNull
-func (n *NNUE) Pop() { n.ply-- }
+// undoes last stack change
+func (n *NNUE) Pop() {
+	n.ply--
+}
 
 func (n *NNUE) Evaluate(b *board.Board) int {
 	n.materialize(int(board.White))
@@ -203,13 +222,37 @@ func (n *NNUE) apply(e *entry, p int, src *Accumulator) {
 
 // rebuilds one perspective from the given board, indexing every piece with kSq
 func (n *NNUE) refresh(acc *Accumulator, white bool, b *board.Board, kSq board.Square) {
-	*acc = n.FeatureBias
-	for sq := range board.Square(64) {
-		p := b.Mailbox[sq]
-		if p == board.Empty {
+	p := 0
+	if !white {
+		p = 1
+	}
+	m := 0
+	if mirrored(kSq) {
+		m = 1
+	}
+	c := &n.cache[p][inputBucket(white, kSq)*2+m]
+
+	for piece := range board.Empty {
+		cur := uint64(b.PieceBitBoards[piece])
+		old := c.pieces[piece]
+		if cur == old {
 			continue
 		}
-		isUs := (int(p) <= 5) == white
-		acc.AddFeature(n.Network, FeatureIndex(white, isUs, p, sq, kSq))
+		isUs := (piece <= board.WK) == white
+		added, removed := cur&^old, old&^cur
+
+		for added != 0 {
+			sq := board.Square(bits.TrailingZeros64(added))
+			added &= added - 1
+			c.acc.AddFeature(n.Network, FeatureIndex(white, isUs, piece, sq, kSq))
+		}
+		for removed != 0 {
+			sq := board.Square(bits.TrailingZeros64(removed))
+			removed &= removed - 1
+			c.acc.SubFeature(n.Network, FeatureIndex(white, isUs, piece, sq, kSq))
+		}
+		c.pieces[piece] = cur
 	}
+
+	*acc = c.acc
 }
