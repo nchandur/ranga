@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 * feat(evaluate): add finny tables for king-bucket refreshes [[#127](https://github.com/nchandur/ranga/pull/127)]
+* feat(build): fetch the net at build time [[#128](https://github.com/nchandur/ranga/pull/128)]
 
 ## [v1.24] - 2026-11-30
 
