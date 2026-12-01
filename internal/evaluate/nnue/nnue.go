@@ -176,8 +176,10 @@ func (n *NNUE) PushNull() {
 	e.ok = [2]bool{}
 }
 
-// undoes last Update or PushNull
-func (n *NNUE) Pop() { n.ply-- }
+// undoes last stack change
+func (n *NNUE) Pop() {
+	n.ply--
+}
 
 func (n *NNUE) Evaluate(b *board.Board) int {
 	n.materialize(int(board.White))
