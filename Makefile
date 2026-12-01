@@ -20,8 +20,11 @@ SHA      := $(shell command -v sha256sum >/dev/null 2>&1 && echo sha256sum || ec
 .PHONY: help net build run bench test cover race clean docker linux windows mac
 
 help:
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
-		awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
+	@printf "\n\033[1mUsage:\033[0m make \033[36m<target>\033[0m\n\n"
+	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "} \
+		{printf "  \033[2m%2d.\033[0m \033[36m%-15s\033[0m %s\n", NR, $$1, $$2}'
+	@echo
 
 net: ## download/verify NNUE weights
 	@mkdir -p $(NET_DIR)
@@ -39,43 +42,43 @@ else
 	mv $(NET_BIN).tmp $(NET_BIN)
 endif
 
-build: net ## Build engine binary
+build: net ## build engine binary
 	@mkdir -p $(dir $(EXE))
 	CGO_ENABLED=0 go build $(GCFLAGS) $(LDFLAGS) -o $(EXE) ./cmd
 	chmod +x $(EXE)
 
-run: build ## Build and run engine binary
+run: build ## build and run engine binary
 	./$(EXE)
 
-bench: build ## Run built-in benchmark
+bench: build ## run built-in benchmark
 	./$(EXE) bench
 
-test: net ## Run unit tests
+test: net ## run unit tests
 	go test ./...
 
-cover: net ## Run unit tests and view coverage report
+cover: net ## run unit tests and view coverage report
 	go test -coverprofile=cover.out ./...
 	go tool cover -html=cover.out
 
-race: net ## Run tests with race detection
+race: net ## run tests with race detection
 	go test --race ./...
 
-clean: ## Remove binary and caches
+clean: ## remove binary and caches
 	rm -rf $(BIN_DIR)/$(BIN_NAME)
 	go clean -cache -testcache
 
-docker: net ## Build via Docker and export the binary
+docker: net ## build via Docker and export the binary
 	docker build --build-arg VERSION=$(VERSION) --target exporter --output ./$(BIN_DIR) .
 
 define cross_build
 	env CGO_ENABLED=0 GOOS=$(1) GOARCH=$(2) go build $(GCFLAGS) -ldflags="-s -w -X 'main.version=$(VERSION)'" -o $(BIN_DIR)/$(BIN_NAME)-$(1)-$(2)$(3) ./cmd
 endef
 
-linux: net ## Cross-compile for linux/amd64
+linux: net ## cross-compile for linux/amd64
 	$(call cross_build,linux,amd64,)
 
-windows: net ## Cross-compile for windows/amd64
+windows: net ## cross-compile for windows/amd64
 	$(call cross_build,windows,amd64,.exe)
 
-mac: net ## Cross-compile for darwin/arm64
+mac: net ## cross-compile for darwin/arm64
 	$(call cross_build,darwin,arm64,)
