@@ -49,6 +49,7 @@ func (n *NNUE) ResetCache() {
 
 // rebuilds root entry from scratch and resets stack
 func (n *NNUE) Reset(b *board.Board) {
+	n.ResetCache()
 	n.ply = 0
 	e := &n.stack[0]
 	e.kind = deltaNone
@@ -229,24 +230,24 @@ func (n *NNUE) refresh(acc *Accumulator, white bool, b *board.Board, kSq board.S
 	}
 	c := &n.cache[p][inputBucket(white, kSq)*2+m]
 
-	for piece := 0; piece < 12; piece++ {
+	for piece := range board.Empty {
 		cur := uint64(b.PieceBitBoards[piece])
 		old := c.pieces[piece]
 		if cur == old {
 			continue
 		}
-		isUs := (piece <= 5) == white
+		isUs := (piece <= board.WK) == white
 		added, removed := cur&^old, old&^cur
 
 		for added != 0 {
 			sq := board.Square(bits.TrailingZeros64(added))
 			added &= added - 1
-			c.acc.AddFeature(n.Network, FeatureIndex(white, isUs, board.Piece(piece), sq, kSq))
+			c.acc.AddFeature(n.Network, FeatureIndex(white, isUs, piece, sq, kSq))
 		}
 		for removed != 0 {
 			sq := board.Square(bits.TrailingZeros64(removed))
 			removed &= removed - 1
-			c.acc.SubFeature(n.Network, FeatureIndex(white, isUs, board.Piece(piece), sq, kSq))
+			c.acc.SubFeature(n.Network, FeatureIndex(white, isUs, piece, sq, kSq))
 		}
 		c.pieces[piece] = cur
 	}
