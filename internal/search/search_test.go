@@ -107,7 +107,7 @@ func TestSearcher(t *testing.T) {
 		var stop atomic.Bool
 		s := NewSearcher(eval, tt, &stop)
 		b := board.NewBoard()
-		b.ParseFEN(board.START)
+		b.ParseFEN("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")
 
 		const stopAfter = 50 * time.Millisecond
 		timer := time.AfterFunc(stopAfter, func() { stop.Store(true) })
