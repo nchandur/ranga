@@ -181,7 +181,7 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 
 	lmpLimit := 0
 	if !isSingularSearch {
-		lmpLimit = s.lmpLimit(alpha, depth, inCheck, pvNode, improving)
+		lmpLimit = s.lmpLimit(b, alpha, depth, inCheck, pvNode, improving)
 	}
 
 	flag := FALPHA
@@ -619,9 +619,10 @@ func (s *Searcher) singularExtensions(b *board.Board, ttMove board.Move, depth i
 }
 
 // helper function for late move pruning
-func (s *Searcher) lmpLimit(alpha, depth int, inCheck, pvNode, improving bool) int {
+func (s *Searcher) lmpLimit(b *board.Board, alpha, depth int, inCheck, pvNode, improving bool) int {
 	if depth < 1 || depth > lmp_max_depth || inCheck || pvNode ||
-		alpha <= -MATESCORE+MAX_PLY || alpha >= MATESCORE-MAX_PLY {
+		alpha <= -MATESCORE+MAX_PLY || alpha >= MATESCORE-MAX_PLY ||
+		!hasNonPawnMaterial(b) {
 		return 0
 	}
 
