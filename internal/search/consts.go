@@ -25,11 +25,16 @@ const (
 )
 
 const (
+	lmp_max_depth int = 8
+)
+
+const (
 	iir_min_depth int = 7 // minimum depth to apply IIR
 	iir_reduction int = 1 // plies to reduce by
 )
 
 var lmrTable [MAX_DEPTH][MAX_DEPTH]int
+var lmpTable [2][lmp_max_depth + 1]int
 
 // assigns higher priorities to captures where lower-value piece captures higher-value piece,
 var MVVLVA = [12][12]int{

@@ -179,6 +179,11 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 
 	singularExt := s.singularExtensions(b, ttMove, depth, isSingularSearch, inCheck)
 
+	lmpLimit := 0
+	if !isSingularSearch {
+		lmpLimit = s.lmpLimit(alpha, depth, inCheck, pvNode, improving)
+	}
+
 	flag := FALPHA
 	score := 0
 	bestMove := board.NOMOVE
@@ -196,6 +201,13 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 		// check move futility
 		if isFP &&
 			movesSearched > 0 && // search at least one move
+			!move.IsCapture() && move.Promoted(b.Side) == board.Empty {
+			continue
+		}
+
+		// late move pruning
+		if lmpLimit > 0 &&
+			movesSearched >= lmpLimit &&
 			!move.IsCapture() && move.Promoted(b.Side) == board.Empty {
 			continue
 		}
@@ -604,4 +616,17 @@ func (s *Searcher) singularExtensions(b *board.Board, ttMove board.Move, depth i
 		}
 	}
 	return singularExt
+}
+
+// helper function for late move pruning
+func (s *Searcher) lmpLimit(alpha, depth int, inCheck, pvNode, improving bool) int {
+	if depth < 1 || depth > lmp_max_depth || inCheck || pvNode ||
+		alpha <= -MATESCORE+MAX_PLY || alpha >= MATESCORE-MAX_PLY {
+		return 0
+	}
+
+	if improving {
+		return lmpTable[1][depth]
+	}
+	return lmpTable[0][depth]
 }
