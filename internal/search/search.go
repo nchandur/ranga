@@ -577,7 +577,7 @@ func (s *Searcher) singularExtensions(b *board.Board, ttMove board.Move, depth i
 
 	if b.Ply != 0 &&
 		!isSingularSearch &&
-		depth >= SINGULAR_MIN_DEPTH &&
+		depth >= singular_min_depth &&
 		ttMove != board.NOMOVE {
 
 		entryMove, ttScore, ttDepth, ttFlag, ok := s.TT.ProbeEntry(b.Key, b.Ply)
@@ -585,10 +585,10 @@ func (s *Searcher) singularExtensions(b *board.Board, ttMove board.Move, depth i
 		if ok &&
 			entryMove == ttMove &&
 			(ttFlag == FBETA || ttFlag == FEXACT) && // score is lower bound
-			ttDepth >= depth-SINGULAR_TT_DEPTH &&
+			ttDepth >= depth-singular_tt_depth &&
 			ttScore > -MATESCORE+MAX_PLY && ttScore < MATESCORE-MAX_PLY {
 
-			singularBeta := ttScore - SINGULAR_MARGIN_MULT*depth
+			singularBeta := ttScore - singular_margin_mult*depth
 			singularDepth := (depth - 1) / 2
 
 			if inCheck {

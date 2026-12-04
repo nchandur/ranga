@@ -12,7 +12,7 @@ func initLMRTable() {
 
 func initLMPTable() {
 	for d := 1; d <= lmp_max_depth; d++ {
-		n := 5 + d*d
+		n := 8 + d*d
 		lmpTable[1][d] = n     // improving
 		lmpTable[0][d] = n / 2 // not improving
 	}
