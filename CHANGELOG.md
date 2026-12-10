@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [v1.25] - *TBD*
+## [v1.25] - 2026-12-11
 
 ### Added
 * feat(evaluate): add finny tables for king-bucket refreshes [[#127](https://github.com/nchandur/ranga/pull/127)]
