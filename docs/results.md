@@ -15,7 +15,7 @@
 
 ### STC: 8+0.08
 
-**RC Engine:** ranga-1.24 | **Base Engine:** ranga-1.23
+**RC Engine:** ranga-1.25 | **Base Engine:** ranga-1.24
 
 **Rounds:** 10000 (games=2) | **Book:** `UHO_Lichess_4852_v1.epd`
 
@@ -25,21 +25,21 @@
 | Metric        | Value                                |
 | :------------ | -----------------------------------: |
 | Result        | **H1 accepted** (pass)               |
-| Elo           | 141.37 +/- 38.33                     |
-| nElo          | 176.58 +/- 42.73                     |
+| Elo           | 37.57 +/- 18.64                      |
+| nElo          | 46.61 +/- 22.93                      |
 | LOS           | 100.0%                               |
-| Games         | 254 (W: 149, L: 51, D: 54)           |
-| Score         | 176 / 254 (69.29%)                   |
-| Draw ratio    | 29.13%                               |
-| LLR           | 2.96 (100.4%) — bounds (-2.94, 2.94) |
-| Ptnml(0-2)    | [2, 14, 37, 32, 42]                  |
+| Games         | 882 (W: 340, L: 245, D: 297)         |
+| Score         | 488.5 / 882 (55.39%)                 |
+| Draw ratio    | 31.75%                               |
+| LLR           | 2.96 (100.7%) — bounds (-2.94, 2.94) |
+| Ptnml(0-2)    | [36, 79, 140, 126, 60]               |
 
-Total Time: 00:13:34 (h:m:s)
+Total Time: 00:21:47 (h:m:s)
 
 
 ### LTC: 40+0.04
 
-**RC Engine:** ranga-1.24 | **Base Engine:** ranga-1.23
+**RC Engine:** ranga-1.25 | **Base Engine:** ranga-1.24
 
 **Rounds:** 10000 (games=2) | **Book:** `UHO_Lichess_4852_v1.epd`
 
