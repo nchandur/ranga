@@ -25,11 +25,22 @@ const (
 )
 
 const (
+	lmp_max_depth int = 5
+)
+
+const (
 	iir_min_depth int = 7 // minimum depth to apply IIR
 	iir_reduction int = 1 // plies to reduce by
 )
 
+const (
+	singular_min_depth   int = 8
+	singular_tt_depth    int = 3 // tt entry must be within this many plies of current depth
+	singular_margin_mult int = 2
+)
+
 var lmrTable [MAX_DEPTH][MAX_DEPTH]int
+var lmpTable [2][lmp_max_depth + 1]int
 
 // assigns higher priorities to captures where lower-value piece captures higher-value piece,
 var MVVLVA = [12][12]int{
@@ -50,9 +61,3 @@ var MVVLVA = [12][12]int{
 
 // futility margin
 var FutilityMargin [4]int = [4]int{0, 100, 300, 500}
-
-const (
-	SINGULAR_MIN_DEPTH   = 8
-	SINGULAR_TT_DEPTH    = 3 // tt entry must be within this many plies of current depth
-	SINGULAR_MARGIN_MULT = 2
-)

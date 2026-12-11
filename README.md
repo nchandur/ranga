@@ -15,12 +15,23 @@
 
 - [Go](https://go.dev/dl/) `1.27.4` or above *(or Docker, if you would rather skip a local install)*
 - `make`
+- `curl`
 
 ### Local build
 
 ```bash
 make build
 ```
+
+The network is embedded in the binary at build time, so the engine needs no extra files at runtime. 
+`make` downloads the net pinned in [here](internal/evaluate/nnue/weights/NET) from [ranga-nets](https://github.com/nchandur/ranga-nets) and verifies its SHA-256 checksum.
+
+To build with a different net:
+
+```bash
+make EVALFILE=/path/to/net.bin
+```
+
 
 To target a specific platform:
 
