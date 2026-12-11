@@ -1,4 +1,4 @@
-VERSION  := 1.25
+VERSION  := 1.26
 BIN_DIR  := bin
 BIN_NAME := ranga-$(VERSION)
 
