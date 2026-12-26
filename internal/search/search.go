@@ -186,7 +186,7 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 
 	flag := FALPHA
 	score := 0
-	bestMove := board.NOMOVE
+	bestMove, bestScore := board.NOMOVE, -INFINITY
 	movesSearched := 0
 
 	localArray := [256]board.Move{}
@@ -256,36 +256,36 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 			return 0
 		}
 
-		// fail hard on beta cutoff
-		if score >= beta {
-			if !isSingularSearch {
-				s.TT.Store(score, depth, b.Ply, FBETA, b.Key, move)
-			}
-
-			// record killer moves
-			if !move.IsCapture() {
-				s.updateKiller(b.Ply, move)
-				s.updateCounter(b.Ply, move)
-
-				// record history heuristic
-				bonus := min(depth*depth, 1200)
-				s.updateHistory(b, move, bonus)
-
-				// maluses for quiet moves already searched this node that didn't cut off
-				for _, m := range searchedQuiets {
-					s.updateHistory(b, m, -bonus)
-				}
-
-			}
-
-			return beta
+		if score > bestScore {
+			bestScore = score
 		}
+
 		if score > alpha {
-			alpha = score
-			flag = FEXACT
 			bestMove = move
 
-			// update pv line
+			// fail-soft beta cutoff
+			if score >= beta {
+				if !isSingularSearch {
+					s.TT.Store(score, depth, b.Ply, FBETA, b.Key, move)
+				}
+
+				if !move.IsCapture() {
+					s.updateKiller(b.Ply, move)
+					s.updateCounter(b.Ply, move)
+
+					bonus := min(depth*depth, 1200)
+					s.updateHistory(b, move, bonus)
+
+					for _, m := range searchedQuiets {
+						s.updateHistory(b, m, -bonus)
+					}
+				}
+
+				return score
+			}
+
+			alpha = score
+			flag = FEXACT
 			s.PV.updatePVLine(move, b.Ply)
 		}
 
