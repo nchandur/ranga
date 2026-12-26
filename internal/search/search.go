@@ -212,6 +212,19 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 			continue
 		}
 
+		// SEE pruning
+		if !pvNode && !inCheck && b.Ply != 0 && movesSearched > 0 &&
+			depth <= 8 && alpha > -MATESCORE+MAX_PLY {
+
+			threshold := -60 * depth
+			if move.IsCapture() {
+				threshold = -20 * depth * depth
+			}
+			if s.SeeCapture(b, move) < threshold {
+				continue
+			}
+		}
+
 		state := b.Preserve()
 
 		s.stack[b.Ply].currMove = move
