@@ -26,6 +26,11 @@ func (s *Searcher) SeeCapture(b *board.Board, move board.Move) int {
 		}
 	}
 
+	if move.IsPromotion() {
+		piece = move.Promoted(b.Side)
+		capturedVal += abs(board.PieceValue[piece]) - abs(board.PieceValue[board.WP])
+	}
+
 	occupied.PopBit(from)
 
 	return capturedVal - s.see(b, to, piece, b.Side^1, occupied)
