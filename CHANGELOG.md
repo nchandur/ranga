@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ### Added
 * feat(search): make alphaBeta, quiescence and tt probe fail-soft
 
+### Fixed
+* fix(search): add SEE pruning to main search and handle promotions in SEE
+
 ## [v1.25] - 2026-12-11
 
 ### Added
