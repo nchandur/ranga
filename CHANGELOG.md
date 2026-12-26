@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [v1.26] - *TBD*
 
+### Added
+* feat(search): make alphaBeta, quiescence and tt probe fail-soft
+
 ## [v1.25] - 2026-12-11
 
 ### Added
