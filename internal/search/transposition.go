@@ -117,25 +117,17 @@ func (tt *TranspositionTable) Probe(alpha, beta, ply, depth int, key uint64) (in
 		if entry.Depth() >= depth {
 			flag := entry.Flag()
 
-			if flag == FEXACT {
+			if flag == FEXACT ||
+				(flag == FALPHA && score <= alpha) ||
+				(flag == FBETA && score >= beta) {
 				return score, true
 			}
-
-			if (flag == FALPHA) && (score <= alpha) {
-				return alpha, true
-			}
-
-			if (flag == FBETA) && (score >= beta) {
-				return beta, true
-			}
-
 		}
 	}
 
 	return 0, false
 }
 
-// saves or updates entry in transposition table
 // saves or updates entry in transposition table
 func (tt *TranspositionTable) Store(score, depth, ply, flag int, key uint64, move board.Move) {
 

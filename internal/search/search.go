@@ -314,9 +314,9 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 
 	// store final score in transposition table
 	if !isSingularSearch {
-		s.TT.Store(alpha, depth, b.Ply, flag, b.Key, bestMove)
+		s.TT.Store(bestScore, depth, b.Ply, flag, b.Key, bestMove)
 	}
-	return alpha
+	return bestScore
 }
 
 // executes search on a given state, returns the best move found
