@@ -44,14 +44,14 @@ func (s *Searcher) Quiescence(b *board.Board, alpha, beta int) int {
 	}
 
 	var standPat int
+	bestScore := -INFINITY
 
-	// evaluate quiet position if not in check
 	if !inCheck {
 		standPat = s.Evaluate(b)
+		bestScore = standPat
 
-		// fail high
 		if standPat >= beta {
-			return beta
+			return standPat
 		}
 
 		if standPat > alpha {
@@ -110,15 +110,19 @@ func (s *Searcher) Quiescence(b *board.Board, alpha, beta int) int {
 			s.NN.Pop()
 		}
 
-		if score > alpha {
-			alpha = score
-			if score >= beta {
-				return beta
-			}
-		}
-
 		if s.Stop.Load() {
 			return 0
+		}
+
+		if score > bestScore {
+			bestScore = score
+		}
+
+		if score > alpha {
+			if score >= beta {
+				return score
+			}
+			alpha = score
 		}
 	}
 

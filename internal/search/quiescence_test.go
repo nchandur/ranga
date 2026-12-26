@@ -20,8 +20,8 @@ func TestQuiescence(t *testing.T) {
 		beta := -50
 
 		score := s.Quiescence(&b, alpha, beta)
-		if score != beta {
-			t.Errorf("expected stand-pat beta cutoff %d, got %d", beta, score)
+		if want := s.Evaluate(&b); score != want {
+			t.Errorf("expected fail-soft stand-pat score %d, got %d", want, score)
 		}
 	})
 	t.Run("stand-pat updates alpha when eval > alpha", func(t *testing.T) {
