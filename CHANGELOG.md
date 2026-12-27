@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 ## [v1.26] - *TBD*
 
 ### Added
-* feat(search): make alphaBeta, quiescence and tt probe fail-soft
+* feat(search): make alphaBeta, quiescence and tt probe fail-soft [[#132](https://github.com/nchandur/ranga/pull/132)]
+* feat(search): add continuation history [[#134](https://github.com/nchandur/ranga/pull/134)]
 
 ### Fixed
-* fix(search): add SEE pruning to main search and handle promotions in SEE
+* fix(search): add SEE pruning to main search and handle promotions in SEE [[#133](https://github.com/nchandur/ranga/pull/133)]
 
 ## [v1.25] - 2026-12-11
 
