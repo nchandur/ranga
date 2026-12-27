@@ -86,6 +86,9 @@ func (s *Searcher) Quiescence(b *board.Board, alpha, beta int) int {
 
 		state := b.Preserve()
 
+		s.stack[b.Ply].currMove = ml.Moves[count]
+		s.stack[b.Ply].currPiece = b.Mailbox[ml.Moves[count].Source()]
+
 		b.Ply++
 
 		if !b.MakeMove(ml.Moves[count], false) {
@@ -131,7 +134,7 @@ func (s *Searcher) Quiescence(b *board.Board, alpha, beta int) int {
 		return -ISMATE + b.Ply
 	}
 
-	return alpha
+	return bestScore
 }
 
 // helper function for delta pruning
