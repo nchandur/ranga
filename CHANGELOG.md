@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [v1.26] - *TBD*
+## [v1.26] - 2026-12-31
 
 ### Added
 * feat(search): make alphaBeta, quiescence and tt probe fail-soft [[#132](https://github.com/nchandur/ranga/pull/132)]
