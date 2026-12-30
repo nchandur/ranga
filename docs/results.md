@@ -15,7 +15,7 @@
 
 ### STC: 8+0.08
 
-**RC Engine:** ranga-1.25 | **Base Engine:** ranga-1.24
+**RC Engine:** ranga-1.26 | **Base Engine:** ranga-1.25
 
 **Rounds:** 10000 (games=2) | **Book:** `UHO_Lichess_4852_v1.epd`
 
@@ -39,7 +39,7 @@ Total Time: 00:14:18 (h:m:s)
 
 ### LTC: 40+0.04
 
-**RC Engine:** ranga-1.25 | **Base Engine:** ranga-1.24
+**RC Engine:** ranga-1.26 | **Base Engine:** ranga-1.25
 
 **Rounds:** 10000 (games=2) | **Book:** `UHO_Lichess_4852_v1.epd`
 
