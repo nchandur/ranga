@@ -11,11 +11,12 @@ import (
 type Searcher struct {
 	evaluate.Evaluator // static evaluation to score positions at leaf nodes
 	NN                 *nnue.NNUE
-	PV                 PVTable             // stores and tracks the pv line found during search
-	TT                 *TranspositionTable // caches position evaluations and cutoffs
-	History            [12][64]int         // maintains history heuristic scores [piece][targetSq]
-	CounterMoves       [12][64]board.Move  // [prevPiece][prevTarget] -> refutation
-	Nodes              int                 // nodes visited that search
+	PV                 PVTable               // stores and tracks the pv line found during search
+	TT                 *TranspositionTable   // caches position evaluations and cutoffs
+	History            [12][64]int           // maintains history heuristic scores [piece][targetSq]
+	CounterMoves       [12][64]board.Move    // [prevPiece][prevTarget] -> refutation
+	ContHist           [12][64][12][64]int16 // [prevPiece][prevTarget][piece][target]
+	Nodes              int                   // nodes visited that search
 	SoftNodeLimit      int
 	HardNodeLimit      int          // max number of nodes to visit
 	Stop               *atomic.Bool // shared stop flag across all threads
@@ -50,6 +51,7 @@ func (s *Searcher) Reset() {
 	s.PV.Clear()
 	s.stack.reset()
 	s.History = [12][64]int{}
+	s.ContHist = [12][64][12][64]int16{}
 
 	for p := range s.CounterMoves {
 		for sq := range s.CounterMoves[p] {
@@ -186,7 +188,7 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 
 	flag := FALPHA
 	score := 0
-	bestMove := board.NOMOVE
+	bestMove, bestScore := board.NOMOVE, -INFINITY
 	movesSearched := 0
 
 	localArray := [256]board.Move{}
@@ -210,6 +212,19 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 			movesSearched >= lmpLimit &&
 			!move.IsCapture() && move.Promoted(b.Side) == board.Empty {
 			continue
+		}
+
+		// SEE pruning
+		if !pvNode && !inCheck && b.Ply != 0 && movesSearched > 0 &&
+			depth <= 8 && alpha > -MATESCORE+MAX_PLY {
+
+			threshold := -60 * depth
+			if move.IsCapture() {
+				threshold = -20 * depth * depth
+			}
+			if s.SeeCapture(b, move) < threshold {
+				continue
+			}
 		}
 
 		state := b.Preserve()
@@ -256,36 +271,38 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 			return 0
 		}
 
-		// fail hard on beta cutoff
-		if score >= beta {
-			if !isSingularSearch {
-				s.TT.Store(score, depth, b.Ply, FBETA, b.Key, move)
-			}
-
-			// record killer moves
-			if !move.IsCapture() {
-				s.updateKiller(b.Ply, move)
-				s.updateCounter(b.Ply, move)
-
-				// record history heuristic
-				bonus := min(depth*depth, 1200)
-				s.updateHistory(b, move, bonus)
-
-				// maluses for quiet moves already searched this node that didn't cut off
-				for _, m := range searchedQuiets {
-					s.updateHistory(b, m, -bonus)
-				}
-
-			}
-
-			return beta
+		if score > bestScore {
+			bestScore = score
 		}
+
 		if score > alpha {
-			alpha = score
-			flag = FEXACT
 			bestMove = move
 
-			// update pv line
+			// fail-soft beta cutoff
+			if score >= beta {
+				if !isSingularSearch {
+					s.TT.Store(score, depth, b.Ply, FBETA, b.Key, move)
+				}
+
+				if !move.IsCapture() {
+					s.updateKiller(b.Ply, move)
+					s.updateCounter(b.Ply, move)
+
+					bonus := min(depth*depth, 1200)
+					s.updateHistory(b, move, bonus)
+					s.updateContHist(b, move, bonus)
+
+					for _, m := range searchedQuiets {
+						s.updateHistory(b, m, -bonus)
+						s.updateContHist(b, m, -bonus)
+					}
+				}
+
+				return score
+			}
+
+			alpha = score
+			flag = FEXACT
 			s.PV.updatePVLine(move, b.Ply)
 		}
 
@@ -314,9 +331,9 @@ func (s *Searcher) AlphaBeta(b *board.Board, alpha, beta, depth int) int {
 
 	// store final score in transposition table
 	if !isSingularSearch {
-		s.TT.Store(alpha, depth, b.Ply, flag, b.Key, bestMove)
+		s.TT.Store(bestScore, depth, b.Ply, flag, b.Key, bestMove)
 	}
-	return alpha
+	return bestScore
 }
 
 // executes search on a given state, returns the best move found

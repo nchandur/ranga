@@ -91,3 +91,19 @@ func (s *Searcher) updateCounter(ply int, m board.Move) {
 	}
 	s.CounterMoves[prev.currPiece][prev.currMove.Target()] = m
 }
+
+// returns nil when there is no previous move (root or after a null move)
+func (s *Searcher) contHistEntry(b *board.Board, move board.Move) *int16 {
+	if b.Ply == 0 || s.stack[b.Ply-1].currMove == board.NOMOVE {
+		return nil
+	}
+	prev := &s.stack[b.Ply-1]
+	return &s.ContHist[prev.currPiece][prev.currMove.Target()][b.Mailbox[move.Source()]][move.Target()]
+}
+
+func (s *Searcher) updateContHist(b *board.Board, move board.Move, bonus int) {
+	if e := s.contHistEntry(b, move); e != nil {
+		v := int(*e)
+		*e = int16(v + bonus - v*abs(bonus)/maxContHist)
+	}
+}

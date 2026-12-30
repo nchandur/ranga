@@ -64,8 +64,8 @@ func TestTranspositionTable(t *testing.T) {
 
 		tt.Store(50, 3, 0, FALPHA, keyAlpha, sampleMove)
 
-		if got, ok := tt.Probe(100, 200, 0, 3, keyAlpha); !ok || got != 100 {
-			t.Errorf("FALPHA cutoff = (%d, %v); want (100, true)", got, ok)
+		if got, ok := tt.Probe(100, 200, 0, 3, keyAlpha); !ok || got != 50 {
+			t.Errorf("FALPHA cutoff = (%d, %v); want (50, true)", got, ok)
 		}
 		if _, ok := tt.Probe(20, 200, 0, 3, keyAlpha); ok {
 			t.Error("FALPHA expected miss when score > alpha")
@@ -73,8 +73,8 @@ func TestTranspositionTable(t *testing.T) {
 
 		tt.Store(250, 3, 0, FBETA, keyBeta, sampleMove)
 
-		if got, ok := tt.Probe(100, 200, 0, 3, keyBeta); !ok || got != 200 {
-			t.Errorf("FBETA cutoff = (%d, %v); want (200, true)", got, ok)
+		if got, ok := tt.Probe(100, 200, 0, 3, keyBeta); !ok || got != 250 {
+			t.Errorf("FBETA cutoff = (%d, %v); want (250, true)", got, ok)
 		}
 		if _, ok := tt.Probe(100, 300, 0, 3, keyBeta); ok {
 			t.Error("FBETA expected miss when score < beta")

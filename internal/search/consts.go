@@ -61,3 +61,6 @@ var MVVLVA = [12][12]int{
 
 // futility margin
 var FutilityMargin [4]int = [4]int{0, 100, 300, 500}
+
+// continuation history
+const maxContHist int = 16384

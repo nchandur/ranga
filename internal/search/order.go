@@ -64,7 +64,11 @@ func (s *Searcher) scoreMove(b *board.Board, move, ttMove, counter board.Move) i
 		} else if move == counter {
 			return ScoreCounter
 		} else {
-			return s.History[b.Mailbox[move.Source()]][move.Target()]
+			score := s.History[b.Mailbox[move.Source()]][move.Target()]
+			if e := s.contHistEntry(b, move); e != nil {
+				score += int(*e)
+			}
+			return score
 		}
 	}
 }
