@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.27] - *TBD*
+
 ## [v1.26] - 2026-12-30
 
 ### Added
